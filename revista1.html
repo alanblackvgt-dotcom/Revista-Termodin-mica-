@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Revista Académica Interactiva: Termodinámica en el Aula</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: #eef2f7;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Contenedor de la perspectiva 3D */
+        .book-container {
+            perspective: 1500px;
+            margin: 20px auto;
+        }
+
+        /* Estructura del Libro */
+        .book {
+            position: relative;
+            width: 420px;
+            height: 540px;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        /* Hojas del libro */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            z-index: 1;
+        }
+
+        /* Caras de las hojas (Frente y Vuelta) */
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            background: #fff;
+            backface-visibility: hidden;
+            border-radius: 4px 12px 12px 4px;
+            box-shadow: inset 3px 0 10px rgba(0,0,0,0.1), 5px 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 12px 4px 4px 12px;
+            background: #fdfdfd;
+        }
+
+        /* Sombras y lomo interno */
+        .front::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; width: 15px; height: 100%;
+            background: linear-gradient(to right, rgba(0,0,0,0.08), rgba(0,0,0,0));
+        }
+        .back::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; width: 15px; height: 100%;
+            background: linear-gradient(to left, rgba(0,0,0,0.05), rgba(0,0,0,0));
+        }
+
+        /* Estados de animación (Giro de página) */
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* CLASES PARA IMÁGENES INTEGRADAS CORRECTAMENTE */
+        .img-bg {
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #ffffff;
+            padding: 0 !important;
+        }
+
+        .img-1 { background-image: url('https://cdn.phototourl.com/free/2026-06-17-3cb25f23-fbc8-463e-b91c-b1f439efe596.jpg'); }
+        .img-extra { background-image: url('https://cdn.phototourl.com/free/2026-06-19-49a87c4d-ac77-4c64-84c6-bc84755ad3f1.png'); }
+        .img-nueva { background-image: url('https://cdn.phototourl.com/free/2026-06-18-af3f1708-8cae-4443-b544-ec0a007a3978.png'); }
+        .img-2 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-0937889b-6444-4bea-9914-6382daa5f2d6.jpg'); }
+        .img-3 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-78fc2ac7-3ab1-4eed-99dd-3c8444c980f8.png'); }
+        .img-4 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-a07cbece-ac17-46c7-8221-a860745a1074.png'); }
+        .img-5 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-195bf5a1-b3e6-45e4-b02f-4ccf76792636.png'); }
+        .img-6 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-ecc816ef-e452-448e-8978-b892345cf3ef.png'); }
+        .img-7 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-45493a81-388d-49fa-a554-108703f17263.png'); }
+        .img-8 { background-image: url('https://cdn.phototourl.com/free/2026-06-18-443df454-7729-4c40-bb2a-d006b8f1f91d.png'); }
+        .img-9 { background-image: url('https://cdn.phototourl.com/free/2026-06-19-1b73e0ab-b838-49d1-b907-e1f4052085c1.png'); }
+        .img-10 { background-image: url('https://cdn.phototourl.com/free/2026-06-19-a0a38e8d-4baa-4e1f-8abd-ec893eda29fa.png'); }
+
+        /* Estilos de Contenido General */
+        .header-tag { font-size: 0.75rem; color: #78350f; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+        h1 { color: #1e293b; font-size: 1.6rem; border-bottom: 2px solid #b45309; padding-bottom: 6px; margin-top: 0; margin-bottom: 12px; line-height: 1.2; }
+        h2 { color: #b45309; font-size: 1.1rem; margin-top: 10px; margin-bottom: 8px; }
+        p { color: #334155; line-height: 1.5; font-size: 0.9rem; text-align: justify; margin-top: 0; margin-bottom: 10px; }
+        
+        .highlight-box {
+            background: #fef3c7;
+            border-left: 4px solid #d97706;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #451a03;
+            margin: 10px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .footer-page {
+            margin-top: auto;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Estilos para el índice */
+        .index-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+        .index-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+        .index-name { position: relative; overflow: hidden; flex-grow: 1; }
+        .index-name::after {
+            content: " . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ";
+            color: #cbd5e1;
+            position: absolute;
+            padding-left: 5px;
+        }
+        .index-num { font-weight: bold; color: #b45309; padding-left: 5px; }
+
+        /* Menú de control inferior */
+        #ag_menu {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            background: #1e293b;
+            padding: 10px 25px;
+            border-radius: 30px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        .ag_btn {
+            background: #d97706;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 20px;
+            transition: background 0.2s;
+            margin: 0 15px;
+        }
+        .ag_btn:hover { background: #b45309; }
+        #ag_page {
+            width: 40px;
+            text-align: center;
+            border: none;
+            border-radius: 4px;
+            padding: 4px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-container">
+        <div class="book" id="termo-book">
+            
+            <div id="p1" class="page">
+                <div class="front img-bg img-1"></div>
+                <div class="back img-bg img-extra"></div>
+            </div>
+
+            <div id="p2" class="page">
+                <div class="front">
+                    <span class="header-tag">Contenido</span>
+                    <h1>Índice General</h1>
+                    <ul class="index-list">
+                        <li class="index-item"><span class="index-name">01. Portada del Proyecto</span><span class="index-num">Hoja 1</span></li>
+                        <li class="index-item"><span class="index-name">02. Esquema Científico de Apertura</span><span class="index-num">Hoja 1</span></li>
+                        <li class="index-item"><span class="index-name">03. Índice de Secciones</span><span class="index-num">Hoja 2</span></li>
+                        <li class="index-item"><span class="index-name">04. Presentación e Intervención Didáctica</span><span class="index-num">Hoja 2</span></li>
+                        <li class="index-item"><span class="index-name">05. Conceptos Fundamentales de la Energía</span><span class="index-num">Hoja 3</span></li>
+                        <li class="index-item"><span class="index-name">06. Primera Ley de la Termodinámica</span><span class="index-num">Hoja 4</span></li>
+                        <li class="index-item"><span class="index-name">07. Principio de Entropía y Entalpía</span><span class="index-num">Hoja 5</span></li>
+                        <li class="index-item"><span class="index-name">08. Segunda y Tercera Ley en el Aula</span><span class="index-num">Hoja 6</span></li>
+                        <li class="index-item"><span class="index-name">09. Evidencias del Trabajo de Campo</span><span class="index-num">Hoja 7</span></li>
+                        <li class="index-item"><span class="index-name">10. Agradecimientos y Créditos Finales</span><span class="index-num">Hoja 8</span></li>
+                    </ul>
+                    <div class="footer-page">
+                        <span>Edición 2026</span>
+                        <span>Índice</span>
+                    </div>
+                </div>
+                <div class="back">
+                    <span class="header-tag">Revista Académica</span>
+                    <h1>Explorando la Termodinámica en el Aula</h1>
+                    <h2 style="font-style: italic; margin-bottom: 15px;">Una experiencia de intervención docente</h2>
+                    <p>Análisis pedagógico sobre cómo se transfiere la energía, cómo se transforma el calor en movimiento y la reacción de la materia frente a estos cambios en el contexto de educación media superior.</p>
+                    <div class="highlight-box">
+                        <strong>Contexto Institucional:</strong><br>
+                        Secuencia didáctica centrada en la primera ley de la termodinámica, entropía, entalpía y las leyes segunda y tercera, aplicada en la Escuela Preparatoria Oficial No. 177, Ozumba, Estado de México, con los grupos de 1° II y 1° IV.
+                    </div>
+                    <div class="footer-page">
+                        <span>Edición 2026</span>
+                        <span>Presentación</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="p3" class="page">
+                <div class="front img-bg img-nueva"></div>
+                <div class="back img-bg img-2"></div>
+            </div>
+
+            <div id="p4" class="page">
+                <div class="front img-bg img-3"></div>
+                <div class="back img-bg img-4"></div>
+            </div>
+
+            <div id="p5" class="page">
+                <div class="front img-bg img-5"></div>
+                <div class="back img-bg img-6"></div>
+            </div>
+
+            <div id="p6" class="page">
+                <div class="front img-bg img-7"></div>
+                <div class="back img-bg img-8"></div>
+            </div>
+
+            <div id="p7" class="page">
+                <div class="front img-bg img-9"></div>
+                <div class="back img-bg img-10"></div>
+            </div>
+
+            <div id="p8" class="page">
+                <div class="front" style="background: #1e293b; color: #f8fafc; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px;">
+                    <h2 style="color: #f59e0b; font-size: 1.4rem; border: none; padding: 0; margin-bottom: 15px;">Agradecimientos</h2>
+                    <p style="color: #cbd5e1; font-size: 0.85rem; line-height: 1.6; text-align: center;">Expresamos nuestro más sincero agradecimiento a la comunidad educativa, directivos y docentes por brindar las facilidades y el apoyo constante en el desarrollo de este proyecto pedagógico. Asimismo, extendemos este reconocimiento a todos los estudiantes participantes, cuya colaboración, entusiasmo y curiosidad científica hicieron posible documentar con éxito esta valiosa experiencia de aprendizaje en el aula.</p>
+                    <div class="footer-page" style="border-top: 1px solid #334155; width: 100%; color: #94a3b8; margin-top: 20px;">
+                        <span>Final</span>
+                        <span>Reconocimientos</span>
+                    </div>
+                </div>
+                <div class="back" style="background: #0f172a; color: #94a3b8; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px;">
+                    <div style="font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: #f59e0b; margin-bottom: 12px;">Fin de la Publicación</div>
+                    <div style="font-weight: bold; color: #ffffff; font-size: 1.1rem; margin-bottom: 6px;">Termodinámica en el Aula</div>
+                    <div style="font-size: 0.8rem; margin-bottom: 40px;">Memoria Académica, 2026.</div>
+                    <div style="border-top: 1px solid #1e293b; padding-top: 15px; width: 70%; font-size: 0.7rem; color: #475569;">Memoria Académica de Intervención Docente.<br>Todos los derechos reservados.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="ag_menu">
+        <button class="ag_btn" onclick="anteriorHoja()">Anterior</button>
+        <div>
+            <span>Hoja Física: <input id="ag_page" type="text" value="1" readonly/> de 8</span> 
+        </div>
+        <button class="ag_btn" onclick="siguienteHoja()">Siguiente</button>
+    </div>
+
+    <script>
+        let hojaActual = 1;
+        const totalHojas = 8; // Actualizado a 8 hojas físicas
+
+        function actualizarZIndex() {
+            for(let i = 1; i <= totalHojas; i++) {
+                let hoja = document.getElementById(`p${i}`);
+                if (i < hojaActual) {
+                    hoja.style.zIndex = 10 + i;
+                } else {
+                    hoja.style.zIndex = 10 + (totalHojas - i);
+                }
+            }
+        }
+
+        function siguienteHoja() {
+            if (hojaActual <= totalHojas) {
+                const hoja = document.getElementById(`p${hojaActual}`);
+                hoja.classList.add('flipped');
+                hojaActual++;
+                if(hojaActual > totalHojas) hojaActual = totalHojas;
+                document.getElementById('ag_page').value = hojaActual;
+                actualizarZIndex();
+            }
+        }
+
+        function anteriorHoja() {
+            if (hojaActual >= 1) {
+                if(hojaActual === totalHojas && document.getElementById(`p${totalHojas}`).classList.contains('flipped')) {
+                    // Control de límite de páginas
+                } else {
+                    hojaActual--;
+                    if(hojaActual < 1) hojaActual = 1;
+                }
+                const hoja = document.getElementById(`p${hojaActual}`);
+                hoja.classList.remove('flipped');
+                document.getElementById('ag_page').value = hojaActual;
+                actualizarZIndex();
+            }
+        }
+
+        // Inicialización del zIndex
+        actualizarZIndex();
+    </script>
+</body>
+</html>
